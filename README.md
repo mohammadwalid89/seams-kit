@@ -65,7 +65,9 @@ flowchart LR
 - [Example deployments](examples/): local restaurant orders and ticket holds with domain acceptance scripts.
 - [Stoppable agent](templates/stoppable-agent): runnable Worker, Workflow and Durable Objects with isolated test hooks.
 
-Run with Node 22.23+ and npm 10+:
+## Quick start
+
+Node 22.23+ and npm 10+:
 
 ```sh
 npm install
@@ -76,16 +78,5 @@ npm run dev
 
 Follow the [template instructions](templates/stoppable-agent/README.md) for the local ledger, fault proxy and proof smoke. [Target hooks](packages/proof/TARGET.md) describe coverage and limits.
 
-## Quick start
-
-Node 22.23+ and npm 10+:
-
-```sh
-npm install
-npm run build
-npm test
-```
-
-Then follow the [stoppable-agent template](templates/stoppable-agent/README.md).
 
 [Changelog](CHANGELOG.md) · [Lab notes](https://mohammadwalid.com/#labhome/seams) · [License](LICENSE)
