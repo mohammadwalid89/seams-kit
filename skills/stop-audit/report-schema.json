@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Stop audit findings",
+  "type": "array",
+  "items": {
+    "type": "object",
+    "required": ["fingerprint", "surface", "verdict", "title", "evidence"],
+    "properties": {
+      "fingerprint": {"type": "string", "minLength": 1},
+      "surface": {"type": "string", "minLength": 1},
+      "verdict": {"enum": ["confirmed", "needs_validation", "rejected"]},
+      "title": {"type": "string", "minLength": 1},
+      "evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+      "witness": {"type": "string"},
+      "blocker": {"type": "string"},
+      "fix": {"type": "string"}
+    },
+    "additionalProperties": false
+  }
+}

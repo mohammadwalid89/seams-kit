@@ -1,0 +1,67 @@
+name: Seams proof
+on:
+  workflow_dispatch:
+    inputs:
+      template:
+        description: Local Worker template
+        required: true
+        default: stoppable-agent
+        type: choice
+        options:
+          - stoppable-agent
+          - omega-water
+      families:
+        description: Comma-separated proof families
+        required: true
+        default: double-stop,rt1b
+        type: string
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm test
+      - name: Run proof against local Worker
+        shell: bash
+        env:
+          TEMPLATE: ${{ inputs.template }}
+          FAMILIES: ${{ inputs.families }}
+          JOB_URL: http://127.0.0.1:8790
+          PROXY_URL: http://127.0.0.1:8791
+          XDG_CONFIG_HOME: /tmp/seams-wrangler-config
+          WRANGLER_SEND_METRICS: 'false'
+        run: |
+          set -euo pipefail
+          test "$(free -m | awk '/^Mem:/{print $7}')" -ge 3000
+          if ss -ltn | grep -Eq ':(8787|8790|8791)[[:space:]]'; then exit 1; fi
+          mkdir -p runs
+          setsid node packages/proof/lib/job-server.mjs > runs/job-server.log 2>&1 &
+          job_pid=$!
+          setsid env PROXY_PORT=8791 UPSTREAM=http://127.0.0.1:8790 node packages/proof/lib/faultproxy.mjs > runs/proxy.log 2>&1 &
+          proxy_pid=$!
+          setsid npx wrangler dev --config "templates/$TEMPLATE/wrangler.jsonc" --env test --port 8787 > runs/worker.log 2>&1 &
+          worker_pid=$!
+          trap 'kill -- -"$worker_pid" -"$proxy_pid" -"$job_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:8787/planner/inventory >/dev/null 2>&1; then break; fi
+            sleep 1
+          done
+          node packages/proof/bin/seams-proof.mjs --target http://127.0.0.1:8787 --families "$FAMILIES" --arms contract33 --repeats 1 --out runs/github-proof.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: seams-proof
+          path: |
+            runs/github-proof.jsonl*
+            runs/job-server.log
+            runs/proxy.log
+            runs/worker.log
+          if-no-files-found: warn

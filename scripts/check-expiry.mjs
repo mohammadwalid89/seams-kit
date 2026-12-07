@@ -1,0 +1,14 @@
+import {readFileSync,writeFileSync} from 'node:fs';
+const folder='runs/toolkit-complete/';
+const receipt=JSON.parse(readFileSync(folder+'expiry-start-receipt.json','utf8'));
+const id=readFileSync(folder+'expiry-id.txt','utf8').trim();
+const target=process.env.TARGET;
+if(!target)throw Error('TARGET is required');
+if(receipt.verdict!=='no_run_yet'||!receipt.block?.blocked_until)throw Error('Missing initial unknown-run block');
+if(Date.now()<receipt.block.blocked_until)throw Error(`Expiry check is early; wait until ${new Date(receipt.block.blocked_until).toISOString()}`);
+const response=await fetch(new URL('/cycles',target),{method:'POST',headers:{'content-type':'application/json',...(process.env.ADMIN_TOKEN?{'x-admin-token':process.env.ADMIN_TOKEN}:{})},body:JSON.stringify({cycle_id:id})});
+const body=await response.json();
+const result={checked_at:new Date().toISOString(),id,blocked_until:new Date(receipt.block.blocked_until).toISOString(),status:response.status,body};
+writeFileSync(folder+'expiry-check.json',JSON.stringify(result,null,2)+'\n');
+console.log(JSON.stringify({status:response.status,created:response.ok&&body.cycle_id===id}));
+if(!response.ok||body.cycle_id!==id)process.exitCode=1;

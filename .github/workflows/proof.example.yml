@@ -1,0 +1,43 @@
+# Copy to proof.yml after provisioning isolated test and guarded preview Workers,
+# plus an outside ledger/proxy reachable by both those Workers and this runner.
+name: Preview release proof example
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Preview Worker with test hooks enabled
+        required: true
+      security_target:
+        description: Separate preview with hooks disabled and stop authentication enabled
+        required: true
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      TARGET: ${{ inputs.target }}
+      SECURITY_TARGET: ${{ inputs.security_target }}
+      JOB_URL: ${{ vars.PROOF_JOB_URL }}
+      PROXY_URL: ${{ vars.PROOF_PROXY_URL }}
+      JOB_SECRET: ${{ secrets.PROOF_JOB_SECRET }}
+      STOP_TOKEN: ${{ secrets.PROOF_STOP_TOKEN }}
+      ADMIN_TOKEN: ${{ secrets.PROOF_ADMIN_TOKEN }}
+      LAB_TOKEN: ${{ secrets.PROOF_LAB_TOKEN }}
+      ARM: contract31
+      GATE_OUT: runs/release-gate
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run build && npm test
+      - run: node scripts/release-gate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: proof-evidence
+          path: runs/release-gate

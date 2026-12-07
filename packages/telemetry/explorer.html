@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seams telemetry explorer</title>
+<style>body{font:16px system-ui;max-width:70rem;margin:2rem auto;padding:0 1rem;color:#182234}table{border-collapse:collapse;width:100%}th,td{padding:.5rem;border-bottom:1px solid #ccd3df;text-align:left}th{background:#eef2f8}input{margin:1rem 0}p{color:#546277}</style>
+<h1>Telemetry explorer</h1><p>Open an exported JSONL file to inspect stop and publish spans. The file stays in your browser.</p>
+<input id="file" type="file" accept=".jsonl,application/x-ndjson"><p id="count">No file selected.</p>
+<table><thead><tr><th>Time</th><th>Operation</th><th>Family</th><th>Verdict</th><th>Duration (ms)</th></tr></thead><tbody id="rows"></tbody></table>
+<script>
+document.getElementById('file').addEventListener('change', async event => {
+  const file=event.target.files[0]; if(!file) return;
+  const body=document.getElementById('rows'); body.replaceChildren(); let count=0;
+  for(const line of (await file.text()).split('\n')) {
+    if(!line.trim()) continue;
+    try {
+      const span=JSON.parse(line), attrs=Object.fromEntries((span.attributes||[]).map(a=>[a.key,a.value.doubleValue??a.value.stringValue]));
+      const tr=document.createElement('tr');
+      for(const value of [new Date(Number(BigInt(span.timeUnixNano)/1000000n)).toISOString(),span.name,attrs.family,attrs.verdict,attrs.duration_ms]) {
+        const td=document.createElement('td');td.textContent=String(value??'');tr.append(td);
+      }
+      body.append(tr);count++;
+    } catch { /* malformed lines do not hide the rest */ }
+  }
+  document.getElementById('count').textContent=`${count} spans`;
+});
+</script>

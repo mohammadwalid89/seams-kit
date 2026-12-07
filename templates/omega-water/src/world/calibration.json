@@ -1,0 +1,11 @@
+{
+  "_about": "Invented route profiles for a synthetic Omega Water scenario. These figures are not measured business data.",
+  "week": {"closed": ["Sun"]},
+  "stops_per_route_day": {"typical": 26, "range": [24, 28]},
+  "routes": {
+    "R1": {"bottles_19l": {"mean": 90, "sd": 16, "min": 55, "max": 120}, "weekday_mean": {"Mon": 92, "Tue": 87, "Wed": 82, "Thu": 89, "Fri": 95, "Sat": 105}, "cash_share": 0.55, "rate_mix_19l": {"200": 0.5, "220": 0.5}},
+    "R2": {"bottles_19l": {"mean": 72, "sd": 12, "min": 45, "max": 95}, "weekday_mean": {"Mon": 74, "Tue": 70, "Wed": 68, "Thu": 72, "Fri": 76, "Sat": 80}, "cash_share": 0.45, "rate_mix_19l": {"200": 0.6, "250": 0.4}},
+    "R3": {"bottles_19l": {"mean": 64, "sd": 10, "min": 40, "max": 85}, "weekday_mean": {"Mon": 68, "Tue": 65, "Wed": 60, "Thu": 64, "Fri": 67}, "closed_extra": ["Sat"], "cash_share": 0.6, "rate_mix_19l": {"180": 0.5, "220": 0.5}}
+  },
+  "avg_rate_19l": 215
+}

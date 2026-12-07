@@ -1,0 +1,87 @@
+{
+  "name": "seams-example-restaurant",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-28",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AGENT",
+        "class_name": "Agent"
+      },
+      {
+        "name": "RESOURCE",
+        "class_name": "OrderRoom"
+      },
+      {
+        "name": "FINISHER",
+        "class_name": "Finisher"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Agent",
+        "OrderRoom",
+        "Finisher"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "seams-order-lane",
+      "binding": "LANE",
+      "class_name": "OrderLane"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seams-example-restaurant"
+    }
+  ],
+  "vars": {
+    "JOB_SERVER": "http://127.0.0.1:8791",
+    "KIND": "restaurant"
+  },
+  "env": {
+    "test": {
+      "name": "seams-example-restaurant-test",
+      "vars": {
+        "TEST_HOOKS": "1",
+        "JOB_SERVER": "http://127.0.0.1:8791",
+        "KIND": "restaurant"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "AGENT",
+            "class_name": "Agent"
+          },
+          {
+            "name": "RESOURCE",
+            "class_name": "OrderRoom"
+          },
+          {
+            "name": "FINISHER",
+            "class_name": "Finisher"
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "seams-order-lane-test",
+          "binding": "LANE",
+          "class_name": "OrderLane"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "seams-example-restaurant-test"
+        }
+      ]
+    }
+  }
+}

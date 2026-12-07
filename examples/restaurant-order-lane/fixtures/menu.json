@@ -1,0 +1,14 @@
+{
+  "items": [
+    {
+      "sku": "water",
+      "price": 200,
+      "available": true
+    },
+    {
+      "sku": "meal",
+      "price": 900,
+      "available": true
+    }
+  ]
+}

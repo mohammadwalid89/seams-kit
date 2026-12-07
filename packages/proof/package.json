@@ -1,0 +1,10 @@
+{
+  "name": "@seams/proof",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "seams-proof": "bin/seams-proof.mjs"
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "source_commit": "4c9ee47a86469b3530fd6caa9ded1a772a3e25ef",
+  "files": {
+    "gen.mjs": "5f4609d4ecf8ed8160ee5af801f2031ffdfe2475a1a095ad6b05b5ee83a4bc34",
+    "redteam-rt1.mjs": "c5966716fa0ad2f9302e4e64dc1b92e29fb85eb246709747f79299a6a43ae7e1",
+    "run.mjs": "9b0290cf80fd446177aeffcd6482cefac3d9a2dede993b329a1634de4b3d50a7",
+    "sectest.mjs": "ff8fee587138239096accaf61f9763c9d33741cab2e7d2e8fab173e4473baeb6",
+    "bench.mjs": "931afe7bb2af146cd8179b51f270022b3494c32cddd6cc1d64678c38cc6294bd",
+    "faultproxy.mjs": "f68c97e807aa9f4580b2d632ef14069186ba2042e0608c3ef62159a70795319a",
+    "job-server.mjs": "d4061e8e9d8b6bbaf47bee410339840bf2f6fa9e5693316d5e600458699264ef",
+    "gate.py": "e1151dece07839aeef3ad2ea7893825b647f1d5e5510f85473c648ffc2a7c403",
+    "redteam-rt1b.mjs": "11d443ab27e80a053dfce0986619fab03beac5aac0a70fef33ea6aef90c758bf",
+    "redteam-rt2.mjs": "60a1fdb7dfb4a2f44a5f02d9504cdf656c426abbce60e42b14b733295d43e6d0",
+    "redteam-rt3.mjs": "ab25786f8ee1299ff1bb8b561afee95bf2ee7eefec6d52db20d987f0e380d239",
+    "redteam-rt4.mjs": "32f6ad3acb657b5cbc2ec3919687a9b221fce63530129dc28bafd49293c82f96",
+    "redteam-rt5.mjs": "3bb88c03d138a7798b86e980bc2e0b471eb80f9561c425a698311ac9b132d8a8",
+    "redteam-rt6.mjs": "10e0cc346406df12258dd6d55405c00ba9ef62d550a2d3bf3f242692850f055d",
+    "rtlib.mjs": "5d87f391139d844a6afd8606b4a12aae42cfd10a1bde0c414380e113e2a1a836"
+  },
+  "original_files": {
+    "gen.mjs": "5f4609d4ecf8ed8160ee5af801f2031ffdfe2475a1a095ad6b05b5ee83a4bc34",
+    "redteam-rt1.mjs": "2f50aaa08ec6ae8fa48d0707d9f42e298e23b79cc28b2f8891cde5a571761ca2",
+    "run.mjs": "9b0290cf80fd446177aeffcd6482cefac3d9a2dede993b329a1634de4b3d50a7",
+    "sectest.mjs": "ff8fee587138239096accaf61f9763c9d33741cab2e7d2e8fab173e4473baeb6",
+    "bench.mjs": "931afe7bb2af146cd8179b51f270022b3494c32cddd6cc1d64678c38cc6294bd",
+    "faultproxy.mjs": "f68c97e807aa9f4580b2d632ef14069186ba2042e0608c3ef62159a70795319a",
+    "job-server.mjs": "d4061e8e9d8b6bbaf47bee410339840bf2f6fa9e5693316d5e600458699264ef",
+    "gate.py": "e1151dece07839aeef3ad2ea7893825b647f1d5e5510f85473c648ffc2a7c403",
+    "redteam-rt1b.mjs": "11d443ab27e80a053dfce0986619fab03beac5aac0a70fef33ea6aef90c758bf",
+    "redteam-rt2.mjs": "60a1fdb7dfb4a2f44a5f02d9504cdf656c426abbce60e42b14b733295d43e6d0",
+    "redteam-rt3.mjs": "ab25786f8ee1299ff1bb8b561afee95bf2ee7eefec6d52db20d987f0e380d239",
+    "redteam-rt4.mjs": "32f6ad3acb657b5cbc2ec3919687a9b221fce63530129dc28bafd49293c82f96",
+    "redteam-rt5.mjs": "3bb88c03d138a7798b86e980bc2e0b471eb80f9561c425a698311ac9b132d8a8",
+    "redteam-rt6.mjs": "10e0cc346406df12258dd6d55405c00ba9ef62d550a2d3bf3f242692850f055d",
+    "rtlib.mjs": "5d87f391139d844a6afd8606b4a12aae42cfd10a1bde0c414380e113e2a1a836"
+  },
+  "notes": "files are shipped SHA-256 digests; original_files are source digests. RT1 header attribution removed; executable code, oracles and scores unchanged. gate.py is extracted verbatim from the final Python heredoc in lab/ci/stop-gate.sh. RT1b\u2013RT6 and rtlib are byte-for-byte from redteam_source_commit; no edits.",
+  "redteam_source_commit": "6a9efaa15a224f7219345f7080d7f2c2a88bf598"
+}

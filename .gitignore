@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.wrangler/
+runs/
+.dev.vars
+.dev.vars.*
+*.log
+
+/BRIEF.md
+
+BUILD_NOTES_LOCAL.md

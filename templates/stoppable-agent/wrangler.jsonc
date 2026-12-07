@@ -1,0 +1,79 @@
+{
+  "name": "seams-stoppable-agent",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-28",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AGENT",
+        "class_name": "Agent"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Agent"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "seams-cycle",
+      "binding": "CYCLE",
+      "class_name": "Cycle"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seams-publications"
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "TELEMETRY",
+      "dataset": "seams_events"
+    }
+  ],
+  "vars": {
+    "JOB_SERVER": "http://127.0.0.1:8791"
+  },
+  "env": {
+    "test": {
+      "name": "seams-stoppable-agent-test",
+      "vars": {
+        "TEST_HOOKS": "1",
+        "JOB_SERVER": "http://127.0.0.1:8791"
+      },
+      "durable_objects": {
+        "bindings": [
+          {
+            "name": "AGENT",
+            "class_name": "Agent"
+          }
+        ]
+      },
+      "workflows": [
+        {
+          "name": "seams-cycle-test",
+          "binding": "CYCLE",
+          "class_name": "Cycle"
+        }
+      ],
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "seams-publications-test"
+        }
+      ],
+      "analytics_engine_datasets": [
+        {
+          "binding": "TELEMETRY",
+          "dataset": "seams_events_test"
+        }
+      ]
+    }
+  }
+}

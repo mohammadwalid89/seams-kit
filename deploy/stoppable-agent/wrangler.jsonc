@@ -1,0 +1,54 @@
+{
+  "name": "seams-stoppable-agent",
+  "main": "index.js",
+  "compatibility_date": "2026-11-28",
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "AGENT",
+        "class_name": "Agent"
+      },
+      {
+        "name": "OUTSIDE",
+        "class_name": "OutsideJobs"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": [
+        "Agent"
+      ]
+    },
+    {
+      "tag": "v2",
+      "new_sqlite_classes": [
+        "OutsideJobs"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "name": "seams-cycle",
+      "binding": "CYCLE",
+      "class_name": "Cycle"
+    }
+  ],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "seams-publications"
+    }
+  ],
+  "analytics_engine_datasets": [
+    {
+      "binding": "TELEMETRY",
+      "dataset": "seams_events"
+    }
+  ],
+  "vars": {
+    "JOB_SERVER": "https://jobs.internal"
+  },
+  "workers_dev": true
+}
