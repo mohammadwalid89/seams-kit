@@ -1,0 +1,19 @@
+{
+  "name": "@seams/think-chat",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cloudflare/think": "0.25.0",
+    "agents": "0.35.0",
+    "ai": "7.1.1",
+    "@ai-sdk/provider": "4.0.40",
+    "zod": "4.6.7",
+    "@seams/stop": "0.0.0",
+    "@seams/telemetry": "0.0.0"
+  }
+}

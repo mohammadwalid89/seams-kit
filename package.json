@@ -8,11 +8,12 @@
     "templates/stoppable-agent",
     "templates/omega-water",
     "examples/restaurant-order-lane",
-    "examples/ticket-holds"
+    "examples/ticket-holds",
+    "examples/think-chat"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json && node scripts/copy-build.mjs && npm run typecheck -w @seams/stoppable-agent && npm run typecheck -w @seams/omega-water && npm run typecheck -w @seams/restaurant-order-lane && npm run typecheck -w @seams/ticket-holds",
-    "test": "node --test tests/*.test.mjs",
+    "build": "tsc -p tsconfig.json && node scripts/copy-build.mjs && npm run typecheck -w @seams/stoppable-agent && npm run typecheck -w @seams/omega-water && npm run typecheck -w @seams/restaurant-order-lane && npm run typecheck -w @seams/ticket-holds && npm run typecheck -w @seams/think-chat",
+    "test": "node --test tests/*.test.mjs examples/think-chat/test/*.test.mjs",
     "dev": "npm run dev -w @seams/stoppable-agent"
   },
   "devDependencies": {

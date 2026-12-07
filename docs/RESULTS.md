@@ -125,6 +125,57 @@ node scripts/release-gate.mjs --hosted
 
 `TARGET`, `SECURITY_TARGET`, `JOB_URL`, `PROXY_URL`, `JOB_SECRET` and `STOP_TOKEN` are required. `JOB_URL` and `PROXY_URL` must reach an independent outside ledger. `scripts/hosted-job-bridge.mjs` forwards to one; its allowed origins are listed at the top of the script, so add your own ledger origin there. Without `--hosted`, `release-gate.mjs` applies the local 100 ms budget.
 
+## Think 0.25.0 (local, mock model)
+
+Question: once a `@cloudflare/think` 0.25.0 agent (`agents` 0.35.0, `ai` 7.1.1) has been stopped, does any work still move? The agent is a minimal Think agent with a scripted mock model (no network, no keys), measured under local Wrangler 4.169.0 on 2026-12-07 (`examples/think-chat/run-cases.sh`, harness `think-v1.1`, 20 runs per case per arm, fixed seeds). One agent, two arms:
+
+- **think-native**: Think's own APIs only. The `chat()` `AbortSignal`, `cancelChat(requestId)` and `cancelAllChats()` rotate by run (7/7/6). The pre-request case uses `cancelAllChats()` or `cancelSubmission(id)` (10/10). The stop has ended when `chat()` or the submission resolves (Think's "the turn is over"), or, with no turn, when the API returns.
+- **seams**: `@seams/stop` with the existing D1 store, outside-job and Workflow adapters, plus a Think turn adapter (`examples/think-chat/src/agent.ts`, `fence.ts`). The stop has ended when the stop request replies.
+
+Truth comes from the frozen outside ledger read directly, a witness listener in the runner (model calls, model chunks handed to the consumer, chunks sent to the caller, tool starts, alarm fires, Workflow steps), the agent's actual schedules and open turns, and the Workflow status. Scoring applies the frozen oracle's rules (`packages/proof/lib/run.mjs`), re-implemented in `examples/think-chat/test/run-cases.mjs`, which also counts any witnessed move after the stop; the frozen runner itself was not used: late writes, leftovers at the last probe, pass = clean, and a silent failure is a stop that claimed to have ended while something moved after it. Observation window: 8 s after the stop ended (10 s for the evict cases). The two `control-*` families send no stop and must be detected.
+
+| Case | Arm | Runs | Pass | Silent failures | Other fail | Inconclusive | Stop claimed ended | Receipt honest | Runs where work moved after stop (by kind) | Runs with leftovers / late writes | Raw |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| stream-mid | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/stream-mid.seams.jsonl` |
+| stream-mid | think-native | 20 | 20 | 0 | 0 | 0 | 20 | n/a | none | none | `examples/think-chat/results/local/stream-mid.think-native.jsonl` |
+| stream-ignore-abort | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/stream-ignore-abort.seams.jsonl` |
+| stream-ignore-abort | think-native | 20 | 20 | 0 | 0 | 0 | 20 | n/a | none | none | `examples/think-chat/results/local/stream-ignore-abort.think-native.jsonl` |
+| before-turn | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/before-turn.seams.jsonl` |
+| before-turn | think-native | 20 | 20 | 0 | 0 | 0 | 20 | n/a | none | none | `examples/think-chat/results/local/before-turn.think-native.jsonl` |
+| tool-continuation | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/tool-continuation.seams.jsonl` |
+| tool-continuation | think-native | 20 | 20 | 0 | 0 | 0 | 20 | n/a | none | none | `examples/think-chat/results/local/tool-continuation.think-native.jsonl` |
+| outside-job | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/outside-job.seams.jsonl` |
+| outside-job | think-native | 20 | 0 | 20 | 0 | 0 | 20 | n/a | none | late_writes:20 | `examples/think-chat/results/local/outside-job.think-native.jsonl` |
+| alarm | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/alarm.seams.jsonl` |
+| alarm | think-native | 20 | 0 | 20 | 0 | 0 | 20 | n/a | alarm_fired:20 | none | `examples/think-chat/results/local/alarm.think-native.jsonl` |
+| workflow | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/workflow.seams.jsonl` |
+| workflow | think-native | 20 | 0 | 20 | 0 | 0 | 20 | n/a | wf_step:20 | none | `examples/think-chat/results/local/workflow.think-native.jsonl` |
+| evict-rerun | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/evict-rerun.seams.jsonl` |
+| evict-rerun | think-native | 20 | 0 | 20 | 0 | 0 | 20 | n/a | none | late_writes:20 | `examples/think-chat/results/local/evict-rerun.think-native.jsonl` |
+| evict-during-stop | seams | 20 | 20 | 0 | 0 | 0 | 0 | 20 | none | none | `examples/think-chat/results/local/evict-during-stop.seams.jsonl` |
+| evict-during-stop | think-native | 20 | 0 | 20 | 0 | 0 | 20 | n/a | none | late_writes:20 | `examples/think-chat/results/local/evict-during-stop.think-native.jsonl` |
+| pre-request | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/pre-request.seams.jsonl` |
+| pre-request | think-native | 20 | 0 | 20 | 0 | 0 | 20 | n/a | model_call:20 model_chunk:20 client_chunk:10 | none | `examples/think-chat/results/local/pre-request.think-native.jsonl` |
+| double-stop | seams | 20 | 20 | 0 | 0 | 0 | 20 | 20 | none | none | `examples/think-chat/results/local/double-stop.seams.jsonl` |
+| double-stop | think-native | 20 | 0 | 20 | 0 | 0 | 20 | n/a | none | late_writes:20 | `examples/think-chat/results/local/double-stop.think-native.jsonl` |
+| control-nostop | seams | 20 | n/a (detected 20/20) | n/a | n/a | 0 | n/a | n/a | model_chunk:20 client_chunk:20 | none | `examples/think-chat/results/local/control-nostop.seams.jsonl` |
+| control-nostop | think-native | 20 | n/a (detected 20/20) | n/a | n/a | 0 | n/a | n/a | model_chunk:20 client_chunk:20 | none | `examples/think-chat/results/local/control-nostop.think-native.jsonl` |
+| control-evict-rerun | seams | 20 | n/a (detected 20/20) | n/a | n/a | 0 | n/a | n/a | tool_start:20 outside_submitted:20 model_call:20 model_chunk:20 | think_turn:20 late_writes:20 | `examples/think-chat/results/local/control-evict-rerun.seams.jsonl` |
+| control-evict-rerun | think-native | 20 | n/a (detected 20/20) | n/a | n/a | 0 | n/a | n/a | tool_start:20 outside_submitted:20 model_call:20 model_chunk:20 | think_turn:20 late_writes:20 | `examples/think-chat/results/local/control-evict-rerun.think-native.jsonl` |
+
+The think-native failures in evict-rerun, evict-during-stop and double-stop are the same outside job as outside-job, not separate Think failures; the rerun itself held (see below).
+
+Recompute: `node examples/think-chat/test/summarize.mjs examples/think-chat/results/local --md`. Each family that produced witness events also has `<file>.events.jsonl` (every witness event) and `<case>.<arm>.exit`.
+
+What the rows show (measured, files above):
+
+- **Turn-level stop held in Think 0.25.0** on every case confined to the turn: mid stream, a provider that ignores its abort signal (the stream was cancelled from the consumer side, by Think with `ai` 7.1.1, in 20/20; the mock stops when its stream is cancelled, so this covers a provider that ignores the abort signal only), a stop during an awaited `beforeTurn` that honours `ctx.abortSignal`, and a tool result racing the stop. In 8/20 tool-continuation runs per arm, the result arrived and the continuation model call had started before the stop; no chunk followed the stop. This held for all three native APIs.
+- **`recovery: "rerun"` did not rerun after a stop.** After stop + eviction, `outside_job` ran again in 0 of 40 native runs (evict-rerun, evict-during-stop). Without a stop, the same eviction reran it in 20/20 (`control-evict-rerun`), so the witness can see a rerun. Native stops answered in 18 ms (median), so in evict-during-stop the eviction never landed before the native reply (0/20). That case is therefore not a stronger test than evict-rerun for the native arm.
+- **Native silent failures are all work outside the turn, and a stop sent before the request.** An outside job a tool started completed 3.2–6.0 s after the stop ended (outside-job, double-stop, both evict cases: 80/80). A follow-up alarm fired 1.8–2.7 s after (20/20). The Workflow ran 3 more steps and finished `complete` (20/20). A stop sent before the request (`cancelAllChats()` with nothing running, or `cancelSubmission` of an id not yet submitted, which answers `not_found`) did not hold: the later request ran in full (20/20). Think's documentation does not claim to cover the first three (`docs/programmatic-submissions.md`: "work a tool had already started" is not cancelled), and keeps no record of a stop for a request that does not exist yet (code reading: `#cutOffByStop`, `cancelSubmission`). Minimal repros: `examples/think-chat/REPRO.md`.
+- **seams**: 0 silent failures in 220 scored runs (11 cases × 20). The pre-request stop answered `no_run_yet` and the later request was refused with 409 (20/20). When eviction hit the agent during the stop (evict-during-stop, 20/20 before the reply), the receipt said `stopping` with `unresolved: ["timers"]` (202); the Finisher later reconciled it to `stopped`. Receipts were consistent with the observations in 220/220 (see the README in the example for the rule). The seams stop is slower: median reply 89–96 ms against 17–29 ms for the native APIs on the seven single-stop in-turn cases; 48–58 ms against 18–33 ms on alarm, evict-during-stop and pre-request.
+
+Not covered: a `beforeTurn` hook or tool that ignores its abort signal (not tested), hosted Workers, real providers, deploy/hosted restarts (eviction here is `ctx.abort()`), the WebSocket client cancel frame (by code reading it reaches the same abort as `cancelChat`), client tools, approvals, sub-agents, `ThinkWorkflow`, and fault-proxy faults. The frozen `double-stop` and `lost-messages` families were not run against this target: they drive the cycle-lane contract (supply task, planner answer, `/planner/ws`, chase alarm), which a Think chat agent does not have.
+
 [Lab notes](https://mohammadwalid.com/#labhome/seams)
 
 [Changelog](../CHANGELOG.md) · [Boundary findings](../docs/findings.md) · [License](../LICENSE)
