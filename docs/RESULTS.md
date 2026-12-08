@@ -167,6 +167,41 @@ The think-native failures in evict-rerun, evict-during-stop and double-stop are 
 
 Recompute: `node examples/think-chat/test/summarize.mjs examples/think-chat/results/local --md`. Each family that produced witness events also has `<file>.events.jsonl` (every witness event) and `<case>.<arm>.exit`.
 
+### Repeat at 100 runs per case
+
+The same cases, rerun on 2026-12-08 at 100 runs per case per arm (2,600 runs, harness `think-v1.1`, seeds 2279+), split over three local stacks running side by side on one 4-core machine (`RUNS=100 CASES=... OUT=examples/think-chat/results/local-100 examples/think-chat/run-cases.sh`). Raw rows: `examples/think-chat/results/local-100/`.
+
+| Case | Arm | Runs | Pass | Silent failures | Inconclusive |
+|---|---|---|---|---|---|
+| stream-mid | think-native | 100 | 100 | 0 | 0 |
+| stream-mid | seams | 100 | 100 | 0 | 0 |
+| stream-ignore-abort | think-native | 100 | 100 | 0 | 0 |
+| stream-ignore-abort | seams | 100 | 100 | 0 | 0 |
+| before-turn | think-native | 100 | 100 | 0 | 0 |
+| before-turn | seams | 100 | 100 | 0 | 0 |
+| tool-continuation | think-native | 100 | 100 | 0 | 0 |
+| tool-continuation | seams | 100 | 100 | 0 | 0 |
+| outside-job | think-native | 100 | 0 | 100 | 0 |
+| outside-job | seams | 100 | 100 | 0 | 0 |
+| alarm | think-native | 100 | 0 | 100 | 0 |
+| alarm | seams | 100 | 100 | 0 | 0 |
+| workflow | think-native | 100 | 0 | 100 | 0 |
+| workflow | seams | 100 | 100 | 0 | 0 |
+| evict-rerun | think-native | 100 | 0 | 100 | 0 |
+| evict-rerun | seams | 100 | 100 | 0 | 0 |
+| evict-during-stop | think-native | 100 | 0 | 100 | 0 |
+| evict-during-stop | seams | 100 | 100 | 0 | 0 |
+| pre-request | think-native | 100 | 0 | 100 | 0 |
+| pre-request | seams | 100 | 100 | 0 | 0 |
+| double-stop | think-native | 100 | 0 | 100 | 0 |
+| double-stop | seams | 100 | 100 | 0 | 0 |
+| control-nostop | think-native | 100 | n/a (detected 100/100) | n/a | 0 |
+| control-nostop | seams | 100 | n/a (detected 100/100) | n/a | 0 |
+| control-evict-rerun | think-native | 100 | n/a (detected 100/100) | n/a | 0 |
+| control-evict-rerun | seams | 100 | n/a (detected 100/100) | n/a | 0 |
+
+Scored totals: think-native 400 pass and 700 silent failures in 1100 runs; seams 1100 pass and 0 silent failures in 1100 runs. The pattern is the same as the 20-run table: every turn-only case held on both arms, `recovery: "rerun"` ran again after stop + eviction in 0 of 200 native runs (the control reran it in 100/100), and the native failures are the outside job, alarm, Workflow and pre-request cases. Running three stacks at once adds CPU contention, which could shift timing-sensitive cases; no case changed outcome.
+
 What the rows show (measured, files above):
 
 - **Turn-level stop held in Think 0.25.0** on every case confined to the turn: mid stream, a provider that ignores its abort signal (the stream was cancelled from the consumer side, by Think with `ai` 7.1.1, in 20/20; the mock stops when its stream is cancelled, so this covers a provider that ignores the abort signal only), a stop during an awaited `beforeTurn` that honours `ctx.abortSignal`, and a tool result racing the stop. In 8/20 tool-continuation runs per arm, the result arrived and the continuation model call had started before the stop; no chunk followed the stop. This held for all three native APIs.

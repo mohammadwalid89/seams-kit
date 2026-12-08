@@ -51,7 +51,7 @@ flowchart LR
 
 9,432 test runs over 4 targets. Hosted on the Cloudflare free tier: 36/36 required rows, 0 silent failures, 11/11 security checks. Full table and known limits: [docs/RESULTS.md](docs/RESULTS.md).
 
-Think 0.25.0 (local, mock model): Think's own stop held in every turn-only case as run (the `beforeTurn` hook honours its abort signal). Work a tool started outside the turn (outside job, alarm, Workflow) and a stop sent before the request did not hold; neither is something Think's turn stop claims to cover. seams-kit: 220/220 clean, 0 silent failures. [Section](docs/RESULTS.md#think-0250-local-mock-model).
+Think 0.25.0 (local, mock model): Think's own stop held in every turn-only case as run (the `beforeTurn` hook honours its abort signal). Work a tool started outside the turn (outside job, alarm, Workflow) and a stop sent before the request did not hold; neither is something Think's turn stop claims to cover. seams-kit: 220/220 clean, 0 silent failures; the same pattern held in a 2,600-run repeat (1100/1100 seams clean). [Section](docs/RESULTS.md#think-0250-local-mock-model).
 
 ## Contents
 
