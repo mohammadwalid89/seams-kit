@@ -16,7 +16,7 @@ for (const f of files) {
   rows.push({ case: c, arm, runs: data.length, pass: ran.filter((r) => r.pass === true).length, silent_failures: ran.filter((r) => r.silent_failure).length,
     other_fail: ran.filter((r) => r.pass === false && !r.silent_failure).length, stop_claimed: ran.filter((r) => r.claimed_stopped).length, inconclusive: data.length - ran.length,
     control_detected: c.startsWith('control-') ? ran.filter((r) => r.control_detected).length : '',
-    receipt_honest: arm === 'seams' ? ran.filter((r) => r.receipt_honest).length : '',
+    receipt_honest: arm === 'seams' || arm === 'seams-pkg' ? ran.filter((r) => r.receipt_honest).length : '',
     runs_with_movement: Object.entries(moved).map(([k, v]) => `${k}:${v}`).join(' '), runs_with_leftover: Object.entries(left).map(([k, v]) => `${k}:${v}`).join(' '), runs_with_late_writes: late, exit, file: path.join(dir, f) });
 }
 rows.sort((a, b) => order.indexOf(a.case) - order.indexOf(b.case) || a.arm.localeCompare(b.arm));

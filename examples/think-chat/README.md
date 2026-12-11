@@ -3,7 +3,8 @@
 A minimal [`@cloudflare/think`](https://www.npmjs.com/package/@cloudflare/think) 0.25.0 agent (`agents` 0.35.0, `ai` 7.1.1), used to measure what still moves after a stop. The same agent is stopped two ways:
 
 - **think-native**: Think's own APIs only. The turn is started with `chat()` and stopped through its `AbortSignal`, `cancelChat(requestId)` or `cancelAllChats()`, rotating by run. Case 9 uses `cancelAllChats()` or `cancelSubmission(id)` before a `submitMessages` with that id. The stop has *ended* when `chat()` (or the submission) resolves, which is Think's documented "the turn is over" signal. When there is no turn, it has ended when the API returns.
-- **seams**: `@seams/stop` with the existing D1 store, outside-job and Workflow adapters from `examples/_shared`, plus a Think turn adapter in this example. The adapter is the agent's `cancelResources`/`resourceInventory` (`src/agent.ts`), backed by a durable fence and a fenced model and tools (`src/fence.ts`). The stop has ended when the stop request replies.
+- **seams**: `@seams/stop` with the existing D1 store, outside-job and Workflow adapters from `examples/_shared`, plus a Think turn adapter in this example. The adapter is the agent's `cancelResources`/`resourceInventory` (`src/agent.ts`), backed by a durable fence and a fenced model and tools (`fencedModel` from `@seams/think`). The stop has ended when the stop request replies.
+- **seams-pkg**: the same agent and tools in a separate class (`src/pkg-agent.ts`) stopped only through the [`@seams/think`](../../packages/think/) package: `withSeams`, `registerEffect` in each tool, and `requestStop` in the Worker. Select it with `ARMS=seams-pkg`; its runs are named `<case>-p-<rep>-<t>`.
 
 No network model, no API keys, no paid services. The model is `src/mock-model.ts`: a scripted AI SDK `LanguageModelV4` that streams fixed tokens on a fixed cadence, can emit one tool call, and can be told to ignore its abort signal.
 

@@ -5,7 +5,7 @@ import { Think } from '@cloudflare/think';
 import { tool } from 'ai';
 import { z } from 'zod';
 import { ScriptedModel, type Script } from './mock-model';
-import { fencedModel } from './fence';
+import { fencedModel } from '@seams/think';
 import { witness } from './witness';
 import type { ThinkEnv } from './env';
 

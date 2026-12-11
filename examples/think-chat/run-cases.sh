@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Think 0.25.0 stop cases, local Wrangler only, mock model. One stack (ledger, fault proxy, Worker)
 # for the whole run; one JSONL + .exit per family (case x arm). Fixed seeds and counts.
-#   CASES="stream-mid ..." ARMS="think-native seams" RUNS=20 OUT=dir examples/think-chat/run-cases.sh
+#   CASES="stream-mid ..." ARMS="think-native seams seams-pkg" RUNS=20 OUT=dir [SCRATCH=dir] examples/think-chat/run-cases.sh
 set -Eeuo pipefail
 cd "$(dirname "$0")/../.."
 root=$PWD
@@ -11,7 +11,7 @@ cases=(stream-mid stream-ignore-abort before-turn tool-continuation outside-job 
 arms=(think-native seams)
 if [[ -n ${CASES:-} ]]; then read -r -a cases <<<"$CASES"; fi
 if [[ -n ${ARMS:-} ]]; then read -r -a arms <<<"$ARMS"; fi
-scratch="$root/runs/think-chat-scratch"   # gitignored: Wrangler state, config, lock
+scratch="${SCRATCH:-$root/runs/think-chat-scratch}"   # gitignored: Wrangler state, config, lock (SCRATCH= for parallel stacks)
 mkdir -p "$out" "$scratch"
 exec 9>"$scratch/run-cases.lock"
 flock -n 9 || { echo "Another run-cases is active for $out" >&2; exit 1; }

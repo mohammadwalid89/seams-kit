@@ -1,0 +1,14 @@
+{
+  "name": "@seams/product-lane",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --env test",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "dependencies": {
+    "@seams/stop": "0.0.0",
+    "@seams/telemetry": "0.0.0"
+  }
+}

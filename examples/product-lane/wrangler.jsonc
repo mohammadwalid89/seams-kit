@@ -1,0 +1,24 @@
+// Local Wrangler only (`--env test`). No deploy target, no account, no AI binding: the model is a local mock HTTP endpoint.
+{
+  "name": "seams-example-product-lane",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-28",
+  "compatibility_flags": ["nodejs_compat"],
+  "env": {
+    "test": {
+      "name": "seams-example-product-lane-test",
+      "vars": { "TEST_HOOKS": "1", "JOB_SERVER": "http://127.0.0.1:8791", "MODEL_URL": "http://127.0.0.1:8793", "KIND": "product-lane" },
+      "durable_objects": { "bindings": [ { "name": "LANE_DO", "class_name": "Lane" }, { "name": "FINISHER", "class_name": "Finisher" } ] },
+      "d1_databases": [ { "binding": "DB", "database_name": "seams-example-product-lane-test" } ],
+      "r2_buckets": [ { "binding": "BUCKET", "bucket_name": "seams-product-lane-test" } ],
+      "queues": {
+        "producers": [ { "binding": "Q", "queue": "pl-main" } ],
+        "consumers": [
+          { "queue": "pl-main", "max_batch_size": 1, "max_batch_timeout": 0, "max_retries": 1, "dead_letter_queue": "pl-dlq" },
+          { "queue": "pl-dlq", "max_batch_size": 1, "max_batch_timeout": 0, "max_retries": 0 }
+        ]
+      }
+    }
+  },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["Lane", "Finisher"] } ]
+}

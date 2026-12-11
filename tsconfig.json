@@ -17,6 +17,9 @@
     "paths": {
       "@seams/telemetry": [
         "./packages/telemetry/src/index.ts"
+      ],
+      "@seams/stop": [
+        "./packages/stop/src/index.ts"
       ]
     }
   },

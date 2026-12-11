@@ -8,7 +8,7 @@ import {build} from 'esbuild';
 async function load() {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'think-chat-'));
   const output = path.join(dir, 'model.mjs');
-  fs.writeFileSync(path.join(dir, 'entry.ts'), `export {ScriptedModel} from '${path.resolve('examples/think-chat/src/mock-model.ts')}';\nexport {fencedModel} from '${path.resolve('examples/think-chat/src/fence.ts')}';\n`);
+  fs.writeFileSync(path.join(dir, 'entry.ts'), `export {ScriptedModel} from '${path.resolve('examples/think-chat/src/mock-model.ts')}';\nexport {fencedModel} from '${path.resolve('packages/think/src/index.ts')}';\n`);
   await build({entryPoints: [path.join(dir, 'entry.ts')], outfile: output, bundle: true, platform: 'node', format: 'esm'});
   return import(output);
 }

@@ -4,32 +4,16 @@
 // that never started its Workflow has none, so the Workflow lookup first fences
 // creation in the agent and then treats "no instance" as nothing to stop.
 import { outsideKey, type StopEnvironment } from '@seams/stop';
+import { workflowAdapter } from '@seams/think';
 import { adapters, schema } from '../../_shared/d1-store';
 import { createStatements } from '../../_shared/generations';
 import type { Env } from '../../_shared/types';
 import type { ThinkEnv } from './env';
 
 const agent = (env: ThinkEnv, id: string) => (env.RESOURCE as DurableObjectNamespace).get(env.RESOURCE.idFromName(id)) as unknown as { fenceWorkflows(): Promise<void> };
-const missing = (e: unknown) => /not.?found|does not exist|instance\.not_found/i.test(String(e));
-
 export function thinkAdapters(env: ThinkEnv): StopEnvironment {
-  const base = adapters(env as unknown as Env);
-  return {
-    ...base,
-    workflow: {
-      status: async (id) => {
-        await agent(env, id).fenceWorkflows();
-        try { return (await (await env.LANE.get(id)).status()).status; }
-        catch (e) { if (missing(e)) return 'terminated'; throw e; }
-      },
-      terminate: async (id) => {
-        let wf;
-        try { wf = await env.LANE.get(id); } catch (e) { if (missing(e)) return; throw e; }
-        try { await wf.terminate(); }
-        catch (e) { if (!['complete', 'terminated', 'errored'].includes((await wf.status()).status)) throw e; }
-      },
-    },
-  };
+  // The generic part (no instance = nothing to stop; a failed terminate of a finished instance is fine) is @seams/think's.
+  return { ...adapters(env as unknown as Env), workflow: workflowAdapter((id) => env.LANE.get(id), (id) => agent(env, id).fenceWorkflows()) };
 }
 
 /** Admission: a run is registered in D1 before any work; an earlier stop (intent or 24 h block) refuses it. */

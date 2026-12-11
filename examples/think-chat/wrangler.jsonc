@@ -4,8 +4,8 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-28",
   "compatibility_flags": ["nodejs_compat"],
-  "durable_objects": { "bindings": [ { "name": "RESOURCE", "class_name": "ThinkChat" }, { "name": "FINISHER", "class_name": "Finisher" } ] },
-  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["ThinkChat", "Finisher"] } ],
+  "durable_objects": { "bindings": [ { "name": "RESOURCE", "class_name": "ThinkChat" }, { "name": "FINISHER", "class_name": "Finisher" }, { "name": "PKG", "class_name": "ThinkChatPkg" } ] },
+  "migrations": [ { "tag": "v1", "new_sqlite_classes": ["ThinkChat", "Finisher"] }, { "tag": "v2", "new_sqlite_classes": ["ThinkChatPkg"] } ],
   "workflows": [ { "name": "seams-think-slow-steps", "binding": "LANE", "class_name": "SlowSteps" } ],
   "d1_databases": [ { "binding": "DB", "database_name": "seams-example-think-chat" } ],
   "vars": { "JOB_SERVER": "http://127.0.0.1:8791", "KIND": "think" },
@@ -13,7 +13,7 @@
     "test": {
       "name": "seams-example-think-chat-test",
       "vars": { "TEST_HOOKS": "1", "JOB_SERVER": "http://127.0.0.1:8791", "KIND": "think" },
-      "durable_objects": { "bindings": [ { "name": "RESOURCE", "class_name": "ThinkChat" }, { "name": "FINISHER", "class_name": "Finisher" } ] },
+      "durable_objects": { "bindings": [ { "name": "RESOURCE", "class_name": "ThinkChat" }, { "name": "FINISHER", "class_name": "Finisher" }, { "name": "PKG", "class_name": "ThinkChatPkg" } ] },
       "workflows": [ { "name": "seams-think-slow-steps-test", "binding": "LANE", "class_name": "SlowSteps" } ],
       "d1_databases": [ { "binding": "DB", "database_name": "seams-example-think-chat-test" } ]
     }

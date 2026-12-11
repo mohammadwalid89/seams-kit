@@ -1,0 +1,24 @@
+{
+  "name": "@seams/think",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "dependencies": {
+    "@seams/stop": "0.0.0"
+  },
+  "peerDependencies": {
+    "@cloudflare/think": ">=0.25.0 <0.26.0"
+  },
+  "peerDependenciesMeta": {
+    "@cloudflare/think": {
+      "optional": true
+    }
+  }
+}

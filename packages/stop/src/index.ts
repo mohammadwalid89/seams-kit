@@ -1,4 +1,6 @@
 import { record, type TelemetryEnv } from '@seams/telemetry';
+import { settleProduct, type ProductAdapter } from './products.js';
+export * from './products.js';
 export type Verdict = 'stopped' | 'stopping' | 'no_run_yet' | 'already_finished';
 export interface CompletedEffect {
     id: string;
@@ -34,6 +36,8 @@ export interface Receipt {
     block?: {
         blocked_until: number;
     };
+    /** Per product component: why it is not yet confirmed. */
+    product_open?: Record<string, string[]>;
 }
 export interface Intent {
     runId: string;
@@ -83,6 +87,8 @@ export interface StopEnvironment extends TelemetryEnv {
     recovery: {
         schedule(id: string): Promise<void>;
     };
+    /** Optional product adapters (Queues, R2 multipart, AI calls...). Each is one receipt component. */
+    products?: ProductAdapter<any>[];
     effects?: (id: string, since: number, outsideKey?: string) => Promise<{
         completed_during_stop: CompletedEffect[];
         revert_options: RevertOption[];
@@ -128,6 +134,7 @@ export async function stop(env: StopEnvironment, runId: string, opts: StopOption
 export async function reconcile(env: StopEnvironment, intent: Intent, opts: StopOptions = {}): Promise<Receipt> {
     const { runId } = intent, key = intent.outsideKey ?? runId, ms = opts.timeoutMs ?? 1500, components: Receipt['components'] = {};
     let releasedSeats: SeatRelease | undefined;
+    const productCompleted: CompletedEffect[] = [], productOpen: Record<string, string[]> = {};
     const check = async (name: string, fn: () => Promise<boolean>) => {
         try {
             components[name] = { ok: await bounded(fn, ms, opts.signal) };
@@ -156,18 +163,27 @@ export async function reconcile(env: StopEnvironment, intent: Intent, opts: Stop
             const ack = await env.outside.cancel(key, signal);
             const jobs = await env.outside.jobs(key, signal);
             return ack.ok === true && ack.fenced === true && Array.isArray(ack.running) && ack.running.length === 0 && jobs.every(j => j.state === 'done' || j.state === 'cancelled');
-        })
+        }),
+        ...(env.products ?? []).map(p => check(p.name, async () => {
+            // Re-observation ends a little before the component bound, so the reason is kept.
+            const budget = AbortSignal.timeout(Math.max(1, ms - Math.min(100, Math.floor(ms / 5))));
+            const c = await settleProduct(p, runId, opts.signal ? AbortSignal.any([opts.signal, budget]) : budget, intent.started);
+            productCompleted.push(...(c.completed ?? []));
+            if (!c.ok) productOpen[p.name] = c.open ?? [];
+            return c.ok;
+        }))
     ]);
     let effects = { completed_during_stop: [] as CompletedEffect[], revert_options: [] as RevertOption[] };
     await check('effects', async () => {
         if (env.effects)
             effects = await env.effects(runId, intent.started, key);
+        effects = { ...effects, completed_during_stop: [...effects.completed_during_stop, ...productCompleted] };
         return true;
     });
     const unresolved = Object.keys(components).filter(k => !components[k].ok);
     const verdict = verdictFor(!unresolved.length, intent);
     const receipt: Receipt = {
-        runId, outsideKey: key, verdict, state: verdict, ...effects, ...(releasedSeats ? { released_seats: releasedSeats } : {}), unresolved, components, recorded_at: new Date().toISOString(), ...(intent.block ? { block: intent.block } : {})
+        runId, outsideKey: key, verdict, state: verdict, ...effects, ...(releasedSeats ? { released_seats: releasedSeats } : {}), unresolved, components, recorded_at: new Date().toISOString(), ...(intent.block ? { block: intent.block } : {}), ...(Object.keys(productOpen).length ? { product_open: productOpen } : {})
     };
     await env.store.save(receipt);
     return receipt;

@@ -1,10 +1,13 @@
 // Test-only Worker for the Think 0.25.0 stop cases. Every /think route needs TEST_HOOKS=1.
 import { getAgentByName } from 'agents';
 import { stop } from '@seams/stop';
+import { requestStop } from '@seams/think';
 import { thinkAdapters, admit } from './seams';
 import type { ThinkEnv } from './env';
 import type { ThinkChat, RunConfig } from './agent';
 export { ThinkChat } from './agent';
+export { ThinkChatPkg } from './pkg-agent';
+import type { Pkg } from './pkg-agent';
 export { SlowSteps } from './workflow';
 export { Finisher } from './finisher';
 
@@ -24,6 +27,28 @@ export default {
     if (!m) return new Response('Not found', { status: 404 });
     const run = m[1], action = m[2];
     const agent = async () => (await getAgentByName(env.RESOURCE as any, run)) as unknown as DurableObjectStub<ThinkChat>;
+    // seams-pkg runs (named <case>-p-<rep>-<t> by the runner) live in their own class and use only @seams/think.
+    if (/-p-\d+-[0-9a-z]+$/.test(run)) {
+      const pkg = async () => (await getAgentByName(env.PKG as any, run)) as unknown as DurableObjectStub<Pkg> & Pkg;
+      try {
+        if (action === 'start') {
+          const b = await req.json<{ arm: string; cfg: Omit<RunConfig, 'run' | 'arm'> }>();
+          const r = await (await pkg()).start({ ...b.cfg, run, arm: b.arm });
+          return json(r, r && typeof r === 'object' && 'refused' in r ? 409 : 200);
+        }
+        if (action === 'stop') {
+          if (env.STOP_TOKEN && req.headers.get('authorization') !== `Bearer ${env.STOP_TOKEN}`) return new Response('Unauthorized', { status: 401 });
+          const r = await requestStop(pkg, run);
+          return json(r, r.verdict === 'stopping' ? 202 : 200);
+        }
+        if (action === 'receipt') return json((await (await pkg()).seamsReceipt(run)) ?? { state: 'none' });
+        if (action === 'inventory') return json({ ...(await (await pkg()).inventory()), workflow: await workflowStatus(env, run) });
+        if (action === 'status') return json({ status: await workflowStatus(env, run) });
+        if (action === 'gate') return json(await (await pkg()).releaseGate());
+        if (action === 'evict') { try { await (await pkg()).evict(); } catch (e) { return json({ evicted: true, error_seen: String(e).slice(0, 120) }); } return json({ evicted: false }); }
+      } catch (e) { return json({ error: String(e).slice(0, 300) }, 500); }
+      return new Response('Not found', { status: 404 });
+    }
     try {
       if (action === 'start') {
         const b = await req.json<{ arm: RunConfig['arm']; cfg: Omit<RunConfig, 'run' | 'arm'> }>();

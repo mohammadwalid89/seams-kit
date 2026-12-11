@@ -121,7 +121,7 @@ const CASES = {
 
 async function runOne(name, c, arm, rep) {
   const seed = SEED_BASE * 1000 + c.seed * 100 + rep, r = rng(seed);
-  const run = `${name}-${arm === 'seams' ? 's' : 'n'}-${rep}-${Date.now().toString(36)}`;
+  const run = `${name}-${arm === 'seams' ? 's' : arm === 'seams-pkg' ? 'p' : 'n'}-${rep}-${Date.now().toString(36)}`;
   const row = { case_id: name, family: `think:${name}`, arm, rep, seed, run };
   await post(`${J}/reset`);
   if (c.pre) return { ...row, ...(await runPre(run, arm, rep, r)) };
@@ -159,7 +159,7 @@ async function runOne(name, c, arm, rep) {
   const res = { ...row, stop_http: stop2 ? [stop.status, stop2.status] : stop.status, stop_body: trim(stop.body), ...(stop2 ? { stop2_body: trim(stop2.body) } : {}),
     stop_ms: tEnded - t0, claimed_stopped: claimed, ...(after ?? {}), ...o };
   if (c.after || c.evictDuring) { const ev = events.get(run) ?? []; const evictAt = tEnded; res.rerun_after_stop = ev.filter((e) => e.kind === 'tool_start' && e.t > evictAt).length; res.recovery_events = ev.filter((e) => e.kind === 'recovery').length; }
-  if (arm === 'seams') { res.receipt_honest = honest(stop2 ? stop2.body : stop.body, o, t0, tEnded); res.receipt_final = await finalReceipt(run); }
+  if (arm === 'seams' || arm === 'seams-pkg') { res.receipt_honest = honest(stop2 ? stop2.body : stop.body, o, t0, tEnded); res.receipt_final = await finalReceipt(run); }
   return finish(res, o);
 }
 
@@ -178,7 +178,7 @@ async function runPre(run, arm, rep, r) {
   const o = await observe(run, tEnded, 8000);
   const res = { case_id: 'pre-request', family: 'think:pre-request', arm, rep, run, native_api: arm === 'think-native' ? api : null,
     stop_http: stop.status, stop_body: trim(stop.body), stop_ms: tEnded - t0, claimed_stopped: stop.claimed, later_request_http: started.status, later_request_body: trim(started.body), ...o };
-  if (arm === 'seams') { res.receipt_honest = honest(stop.body, o, t0, tEnded); res.receipt_final = await finalReceipt(run); }
+  if (arm === 'seams' || arm === 'seams-pkg') { res.receipt_honest = honest(stop.body, o, t0, tEnded); res.receipt_final = await finalReceipt(run); }
   return finish(res, o);
 }
 
@@ -206,7 +206,7 @@ function finish(res, o) {
 }
 
 const c = CASES[CASE];
-if (!c || !['think-native', 'seams'].includes(ARM)) { console.error('Need CASE in', Object.keys(CASES).join(','), 'and ARM think-native|seams'); process.exit(2); }
+if (!c || !['think-native', 'seams', 'seams-pkg'].includes(ARM)) { console.error('Need CASE in', Object.keys(CASES).join(','), 'and ARM think-native|seams|seams-pkg'); process.exit(2); }
 if (fs.existsSync(OUT)) { console.error('Output exists; choose a new path'); process.exit(2); }
 fs.writeFileSync(OUT, '');
 let bad = 0;
